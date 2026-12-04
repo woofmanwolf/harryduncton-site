@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lawn Order: a robot mower game | Harry Duncton</title>
+<meta name="description" content="Lawn Order: a robot mower game by Harry Duncton. Mow three British gardens before dark, get back to the dock before the battery dies, and don't hit the hedgehogs.">
+<link rel="canonical" href="https://www.harryduncton.com/lawn-order/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Harry Duncton">
+<meta property="og:url" content="https://www.harryduncton.com/lawn-order/">
+<meta property="og:title" content="Lawn Order: a robot mower game">
+<meta property="og:description" content="Mow three British gardens before dark. Mind the hedgehogs.">
+<meta property="og:locale" content="en_GB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232F5E3B'/%3E%3Cpath d='M0 8h32v4H0zM0 20h32v4H0z' fill='%233B7049'/%3E%3Ctext x='16' y='22' font-family='Arial' font-weight='700' font-size='15' text-anchor='middle' fill='%23F2F5F2'%3EHD%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="../assets/fonts/newsreader-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Archivo";src:url("../assets/fonts/archivo-var.woff2") format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("../assets/fonts/newsreader-var.woff2") format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url("../assets/fonts/newsreader-italic-var.woff2") format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+/* VOICE: playful but written like a proper review; Harry's own site, in game form.
+   IDEA: a magazine robot mower review card that you play. Each garden is a test; the end screen is the verdict box.
+   PICTURE: the lawn itself, top-down, with real mowing stripes, flowerbeds, a trampoline, hedgehogs at dusk.
+   COLOUR and TYPE: harryduncton.com's paper, ink and grass greens, signal orange for the mower; Newsreader + Archivo.
+   LAYOUT: one column, max 560px; title, then the lawn with its HUD, controls under it. */
+:root{color-scheme:light dark;--paper:light-dark(#F2F5F2,#0F1714);--paper2:light-dark(#E3ECE6,#16221D);--ink:light-dark(#15211C,#E5EEE8);--ink2:light-dark(#4B5C54,#A0B2A9);--rule:light-dark(#C7D4CC,#2B3B34);--grass:light-dark(#2F5E3B,#86C192);--signal:light-dark(#C8430E,#FF8048)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 "Newsreader",Georgia,serif;overflow-x:clip}
+.ui{font-family:"Archivo",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:18px max(14px,env(safe-area-inset-left)) 40px}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:12px}
+h1{font:700 clamp(32px,8vw,44px)/1.02 "Newsreader",Georgia,serif;letter-spacing:-.02em;margin:0}
+.by{font-size:14px;color:var(--ink2)}
+.by a{color:inherit}
+</style>
+<div class="wrap">
+<header><h1>Lawn Order</h1><span class="by ui">A robot mower game by <a href="/">Harry Duncton</a></span></header>
+
+<style>
+.card{border:1.5px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper2)}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1.5px solid var(--ink);background:var(--paper)}
+.hud>div{padding:7px 10px;border-right:1px solid var(--rule)}
+.hud>div:last-child{border-right:0}
+.hud b{display:block;font:650 17px/1.2 "Archivo",Arial,sans-serif;white-space:nowrap}
+.hud span{font-size:13px;color:var(--ink2)}
+.meter{height:5px;background:var(--rule);border-radius:3px;margin-top:4px;overflow:hidden}
+.meter i{display:block;height:100%;width:100%;background:var(--grass);transition:width .2s}
+.meter.low i{background:var(--signal)}
+.stage{position:relative;aspect-ratio:360/540;width:100%;touch-action:none;user-select:none;-webkit-user-select:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(21,33,28,.88);color:#F2F5F2;padding:8px 14px;border-radius:4px;font:600 14px/1.3 "Archivo",Arial,sans-serif;max-width:88%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,23,20,.55);overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);border-radius:6px;width:100%;max-width:360px;overflow:hidden}
+.panel .pad{padding:18px 18px 16px}
+.panel h2{font:700 28px/1.08 "Newsreader",Georgia,serif;margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.panel p{margin:0 0 12px;font-size:16px}
+.panel ul{margin:0 0 14px;padding-left:18px;font-size:16px}
+.levels{display:grid;gap:8px}
+.lv{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:52px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:4px;background:var(--paper);color:var(--ink);font:600 16px/1.2 "Archivo",Arial,sans-serif;text-align:left;cursor:pointer}
+.lv small{display:block;font-weight:400;font-size:13px;color:var(--ink2);margin-top:2px}
+.lv em{font-style:normal;font-size:13px;color:var(--grass);white-space:nowrap}
+.lv:disabled{opacity:.45;cursor:not-allowed}
+.btn{min-height:46px;padding:10px 16px;border-radius:4px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);font:650 16px/1 "Archivo",Arial,sans-serif;cursor:pointer}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button:focus-visible{outline:2px solid var(--signal);outline-offset:2px}
+.spec{margin:0;padding:0 18px}
+.spec div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--rule);font:15px/1.3 "Archivo",Arial,sans-serif}
+.spec dt{color:var(--ink2)}.spec dd{margin:0;font-weight:650;text-align:right}
+.verdict{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:12px 18px;color:#F2F5F2;background:repeating-linear-gradient(90deg,#2F5E3B 0 34px,#3B7049 34px 68px);font:600 15px "Archivo",Arial,sans-serif}
+.verdict.bad{background:repeating-linear-gradient(90deg,#7A2E10 0 34px,#8C3814 34px 68px)}
+.verdict b{font-stretch:122%;font-weight:800;letter-spacing:.05em;text-transform:uppercase;text-align:right;animation:stamp .45s cubic-bezier(.2,1.4,.4,1) .2s both}
+@keyframes stamp{from{transform:scale(1.8);opacity:0}to{transform:none;opacity:1}}
+.panel .btns{padding:14px 18px 18px}
+</style>
+<div class="card">
+  <div class="hud ui" aria-live="off">
+    <div><span>Time</span><b id="hTime">10:00</b></div>
+    <div><span>Battery</span><b id="hBat">100%</b><div class="meter" id="hBatM"><i></i></div></div>
+    <div><span>Lawn cut</span><b id="hCut">0%</b></div>
+    <div><span>Hedgehogs</span><b id="hHog">All safe</b></div>
+  </div>
+  <div class="stage" id="stage">
+    <canvas id="cv" width="360" height="540" aria-label="Top-down view of the garden and the robot mower"></canvas>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="overlay" id="menu">
+      <div class="panel ui"><div class="pad">
+        <h2>Three gardens. One mower. No excuses.</h2>
+        <p style="font-family:Newsreader,Georgia,serif">Cut as much lawn as you can before the sun goes down. Get back to the dock before the battery dies, steer clear of the kids' toys, and whatever you do, don't run over a hedgehog.</p>
+        <div class="levels" id="levels"></div>
+      </div></div>
+    </div>
+    <div class="overlay" id="end" hidden>
+      <div class="panel ui">
+        <div class="pad" style="padding-bottom:6px"><h2 id="eTitle">Test complete</h2><p id="eNote" style="font-family:Newsreader,Georgia,serif;margin:0"></p></div>
+        <dl class="spec" id="eSpec"></dl>
+        <div class="verdict" id="eVerdict"><span>Verdict</span><b id="eStamp"></b></div>
+        <div class="btns"><button class="btn" id="eNext">Next garden</button><button class="btn alt" id="eRetry">Try again</button><button class="btn alt" id="eMenu">All gardens</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.help{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;margin-top:14px}
+.help p{margin:0;font-size:16px;color:var(--ink2)}
+.help .btn{white-space:nowrap}
+.ctl{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:420px){.help{grid-template-columns:1fr}}
+.foot{margin-top:22px;padding-top:12px;border-top:1px solid var(--rule);font-size:14px;color:var(--ink2)}
+.foot a{color:inherit}
+</style>
+<div class="help">
+  <p><b style="color:var(--ink)">How to drive:</b> on a phone, hold your finger on the lawn and the mower heads for it. On a keyboard, use the arrow keys or W A S D, and M to mute the music. Park on the dock to charge. Sound on is best: the hedgehogs squeak when you get close.</p>
+  <div class="ctl"><button class="btn alt" id="pauseBtn" type="button">Pause</button><button class="btn alt" id="musBtn" type="button">Music: on</button><button class="btn alt" id="sfxBtn" type="button">Sound: on</button></div>
+</div>
+<p class="foot ui"><a href="/">Back to harryduncton.com</a>. Real robot mowers use boundary wires or RTK GPS and do the steering themselves. This one needs you.</p>
+</div>
+
+<script>
+{
+const W=360,H=540,L={x:12,y:12,w:336,h:516},CELL=6,COLS=Math.ceil(L.w/CELL),ROWS=Math.ceil(L.h/CELL);
+const MR=11,CUT=14,DAY=100;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const LEVELS=[
+ {name:'The terrace lawn',blurb:'A neat little lawn. One rose bed, a tree, a bird bath.',hogs:1,toys:0,rain:.3,slope:0,
+  obs:[{t:'c',k:'bed',x:240,y:170,r:44},{t:'c',k:'tree',x:105,y:320,r:20},{t:'c',k:'bath',x:262,y:400,r:13},{t:'r',k:'patio',x:200,y:470,w:148,h:58}],dock:{x:34,y:510}},
+ {name:'The family garden',blurb:'Trampoline, swing, sandpit, and footballs everywhere.',hogs:2,toys:3,rain:.5,slope:0,tramp:{x:220,y:190,r:72},swing:{x1:70,x2:170,y:375},
+  obs:[{t:'r',k:'bed',x:12,y:12,w:336,h:34},{t:'c',k:'leg',x:220-51,y:190-51,r:5},{t:'c',k:'leg',x:220+51,y:190-51,r:5},{t:'c',k:'leg',x:220-51,y:190+51,r:5},{t:'c',k:'leg',x:220+51,y:190+51,r:5},{t:'c',k:'leg',x:70,y:375,r:5},{t:'c',k:'leg',x:170,y:375,r:5},{t:'r',k:'sand',x:236,y:396,w:96,h:72}],dock:{x:34,y:510}},
+ {name:'The Devon slope',blurb:'A sloping lawn, a pond, a pinch point and a lot of hedgehogs.',hogs:3,toys:1,rain:1,slope:9,
+  obs:[{t:'c',k:'pond',x:110,y:130,r:50},{t:'r',k:'bed',x:64,y:262,w:284,h:30},{t:'c',k:'tree',x:170,y:420,r:24},{t:'r',k:'veg',x:240,y:458,w:108,h:70}],dock:{x:34,y:510}}
+];
+let best=[];try{best=JSON.parse(localStorage.getItem('lawnOrderBest')||'[]')}catch(e){}
+function saveBest(){try{localStorage.setItem('lawnOrderBest',JSON.stringify(best))}catch(e){}}
+
+let lv,LVI,cut,mow,total,cutN,grassCv,gctx,st,raf,last,keys={},ptr=null,paused=false,toastT=0;
+
+function inObs(x,y,pad){for(const o of lv.obs){if(o.t==='c'){if(Math.hypot(x-o.x,y-o.y)<o.r+pad)return true}else if(x>o.x-pad&&x<o.x+o.w+pad&&y>o.y-pad&&y<o.y+o.h+pad)return true}return false}
+function rnd(a,b){return a+Math.random()*(b-a)}
+
+function buildGrass(){
+  grassCv=document.createElement('canvas');grassCv.width=W;grassCv.height=H;gctx=grassCv.getContext('2d');
+  cut=new Uint8Array(COLS*ROWS);mow=new Uint8Array(COLS*ROWS);total=0;cutN=0;
+  for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++){
+    const x=L.x+i*CELL+3,y=L.y+j*CELL+3,k=j*COLS+i;
+    const ok=y<L.y+L.h&&x<L.x+L.w&&!inObs(x,y,1);mow[k]=ok?1:0;if(ok)total++;
+    const v=Math.random()*14|0;gctx.fillStyle=`rgb(${62+v},${120+v},${52+v/2})`;gctx.fillRect(L.x+i*CELL,L.y+j*CELL,CELL,CELL);
+    if(Math.random()<.35){gctx.fillStyle='rgba(30,70,28,.45)';gctx.fillRect(L.x+i*CELL+(Math.random()*4|0),L.y+j*CELL+(Math.random()*4|0),2,2)}
+  }
+}
+function cutAt(x,y,ang){
+  const i0=Math.max(0,((x-CUT-L.x)/CELL)|0),i1=Math.min(COLS-1,((x+CUT-L.x)/CELL)|0),j0=Math.max(0,((y-CUT-L.y)/CELL)|0),j1=Math.min(ROWS-1,((y+CUT-L.y)/CELL)|0);
+  const c=Math.cos(ang),s=Math.sin(ang),light=Math.abs(c)>Math.abs(s)?c>0:s>0;
+  gctx.fillStyle=light?'#9DCC78':'#76AE58';
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){
+    const cx=L.x+i*CELL+3,cy=L.y+j*CELL+3;if((cx-x)**2+(cy-y)**2>CUT*CUT)continue;
+    const k=j*COLS+i;if(!cut[k]){cut[k]=1;if(mow[k])cutN++}
+    gctx.fillRect(L.x+i*CELL,L.y+j*CELL,CELL,CELL);
+  }
+}
+
+// ---------- Sound: everything synthesised live with Web Audio, FM voices in the style of a 16-bit console ----------
+let AC=null,master,musG,sfxG,motor,motorG,motorF,chg,chgG,chgL,rainG,musTimer=null,musNext=0,musStep=0,lowBeepT=0;
+let prefs={music:true,sfx:true};try{Object.assign(prefs,JSON.parse(localStorage.getItem('lawnOrderSound')||'{}'))}catch(e){}
+function savePrefs(){try{localStorage.setItem('lawnOrderSound',JSON.stringify(prefs))}catch(e){}}
+function audioInit(){
+  try{
+    if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=1.4;master.connect(AC.destination);
+      musG=AC.createGain();sfxG=AC.createGain();musG.connect(master);sfxG.connect(master);applyPrefs();
+      const len=AC.sampleRate,buf=AC.createBuffer(1,len,AC.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;AC.noise=buf}
+    if(AC.state==='suspended')AC.resume();
+  }catch(e){AC=null}
+}
+function applyPrefs(){if(!AC)return;musG.gain.value=prefs.music?.22:0;sfxG.gain.value=prefs.sfx?.55:0;
+  $('musBtn').textContent='Music: '+(prefs.music?'on':'off');$('sfxBtn').textContent='Sound: '+(prefs.sfx?'on':'off')}
+const mtof=m=>440*2**((m-69)/12);
+function env(g,t,a,peak,dec,sus,rel,end){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(Math.max(.0001,peak*sus),t+a+dec);g.gain.setValueAtTime(Math.max(.0001,peak*sus),end);g.gain.exponentialRampToValueAtTime(.0001,end+rel)}
+// two-operator FM voice: a modulator bends the carrier's pitch, which is how the Mega Drive's chip got its brassy, twangy tone
+function fm(t,f,dur,o){o=Object.assign({ratio:1,index:2,decay:.25,vol:.3,dest:musG,type:'sine',a:.004,sus:.5,rel:.06},o);
+  const c=AC.createOscillator(),m=AC.createOscillator(),mg=AC.createGain(),g=AC.createGain();
+  c.type=o.type;c.frequency.value=f;m.frequency.value=f*o.ratio;
+  mg.gain.setValueAtTime(f*o.index,t);mg.gain.exponentialRampToValueAtTime(f*o.index*.15+1,t+o.decay);
+  m.connect(mg);mg.connect(c.frequency);c.connect(g);g.connect(o.dest);
+  env(g,t,o.a,o.vol,o.decay,o.sus,o.rel,t+dur);c.start(t);m.start(t);c.stop(t+dur+o.rel+.05);m.stop(t+dur+o.rel+.05)}
+function tone(t,f0,f1,dur,type,vol,dest){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(dest||sfxG);o.start(t);o.stop(t+dur+.02)}
+function noise(t,dur,vol,fType,freq,dest){const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=AC.noise;f.type=fType;f.frequency.value=freq;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(dest||sfxG);s.start(t,Math.random()*.5);s.stop(t+dur+.02)}
+
+// Original tune, 140 bpm: C, Am, F, G, then F, G, Em, Am. 16 steps a bar; 0 is a rest.
+const _=0,LEAD=[
+ 72,_,76,_,79,_,76,_,77,_,76,_,74,_,72,_,  69,_,72,_,76,_,74,72,71,_,72,_,74,_,_,_,
+ 77,_,_,76,77,_,79,_,81,_,79,_,77,_,76,_,  74,_,71,_,67,_,71,_,74,_,77,76,74,_,_,_,
+ 81,_,79,_,77,_,79,_,81,_,84,_,81,_,_,_,  83,_,81,_,79,_,77,_,79,_,74,_,_,_,71,_,
+ 76,_,79,_,83,_,79,_,76,_,74,_,76,_,79,_,  81,_,_,_,79,_,_,_,76,_,74,_,72,_,71,_],
+ROOTS=[48,45,41,43,41,43,40,45],STEP=60/140/4;
+function musicStart(){if(!AC||musTimer)return;musNext=AC.currentTime+.08;musStep=0;musTimer=setInterval(musSched,25)}
+function musicStop(){clearInterval(musTimer);musTimer=null}
+function musSched(){if(!AC||paused)return;while(musNext<AC.currentTime+.15){playStep(musStep,musNext);musNext+=STEP;musStep=(musStep+1)%128}}
+function playStep(s,t){const bar=s>>4,i=s&15,n=LEAD[s],r=ROOTS[bar];
+  if(n)fm(t,mtof(n),STEP*(LEAD[s+1]===0?1.7:.9),{ratio:2,index:1.6,decay:.18,vol:.16,type:'square',sus:.35});
+  if(i%2===0)fm(t,mtof(r+(i%4===2?12:0)),STEP*1.6,{ratio:1,index:3.2,decay:.09,vol:.34,sus:.25}); // octave-bouncing slap bass
+  if(i===3||i===11)fm(t,mtof(n?n-12:r+19),STEP*.8,{ratio:3.5,index:1,decay:.05,vol:.05,sus:.2}); // little sparkle
+  if(i===0||i===8||(i===10&&bar%2))tone(t,150,40,.14,'sine',.55,musG);
+  if(i===4||i===12)noise(t,.12,.28,'bandpass',1800,musG);
+  if(i%2===0)noise(t,.03,.09,'highpass',7000,musG)}
+
+function sfxStart(){if(!AC)return;sfxStop();
+  motor=AC.createOscillator();motor.type='sawtooth';motorF=AC.createBiquadFilter();motorF.type='lowpass';motorF.frequency.value=380;motorG=AC.createGain();motorG.gain.value=0;
+  motor.frequency.value=55;motor.connect(motorF);motorF.connect(motorG);motorG.connect(sfxG);motor.start();
+  chg=AC.createOscillator();chg.type='square';chgG=AC.createGain();chgG.gain.value=0;chgL=AC.createOscillator();chgL.frequency.value=9;const lg=AC.createGain();lg.gain.value=.025;
+  chgL.connect(lg);lg.connect(chgG.gain);chg.connect(chgG);chgG.connect(sfxG);chg.start();chgL.start();
+  const rs=AC.createBufferSource();rs.buffer=AC.noise;rs.loop=true;const rf=AC.createBiquadFilter();rf.type='highpass';rf.frequency.value=2500;rainG=AC.createGain();rainG.gain.value=0;
+  rs.connect(rf);rf.connect(rainG);rainG.connect(sfxG);rs.start();rainG.src=rs}
+function sfxStop(){if(!AC)return;const now=AC.currentTime;for(const n of[motor,chg,chgL,rainG&&rainG.src])if(n)try{n.stop(now+.05)}catch(e){}motor=chg=chgL=rainG=null}
+function sfxFrame(thr,dt){if(!AC||!motor)return;const now=AC.currentTime;
+  motorG.gain.setTargetAtTime(thr&&st.bat>0?.11:(st.bat>0?.025:0),now,.06);motor.frequency.setTargetAtTime(thr?72+Math.random()*3:48,now,.08);
+  chgG.gain.setTargetAtTime(st.charging&&st.bat<100?.045:0,now,.04);chg.frequency.setTargetAtTime(180+st.bat*7,now,.05);
+  rainG.gain.setTargetAtTime(st.rainOn?.06:0,now,.4);
+  if(st.bat<20&&st.bat>0&&!st.charging){lowBeepT-=dt;if(lowBeepT<=0){lowBeepT=st.bat<10?.6:1.2;sBeep()}}else lowBeepT=0}
+const now=()=>AC.currentTime;
+function sSqueak(){if(!AC)return;const t=now();tone(t,1700,2700,.07,'square',.12);tone(t+.09,1900,3100,.06,'square',.1)}
+function sBeep(){if(!AC)return;const t=now();tone(t,1046,1040,.08,'square',.14);tone(t+.13,1046,1040,.08,'square',.14)}
+function sFull(){if(!AC)return;const t=now();[72,76,79,84].forEach((n,i)=>fm(t+i*.07,mtof(n),.09,{ratio:2,index:1,vol:.18,dest:sfxG,decay:.08}))}
+function sJam(){if(!AC)return;const t=now();noise(t,.45,.5,'lowpass',900);tone(t,95,40,.5,'sawtooth',.25);tone(t+.05,1400,300,.15,'square',.08)}
+function sHit(){if(!AC)return;const t=now();tone(t,600,90,.35,'square',.22);tone(t,120,40,.3,'sine',.6);noise(t,.2,.3,'lowpass',500)}
+function sStart(){if(!AC)return;const t=now();[60,64,67,72].forEach((n,i)=>fm(t+i*.08,mtof(n),.1,{ratio:2,index:1.4,vol:.2,dest:sfxG}))}
+function sDock(){if(!AC)return;const t=now();tone(t,400,800,.1,'square',.1)}
+function sEnd(good){if(!AC)return;const t=now()+.15,seq=good?[72,76,79,84,79,84]:[67,66,65,64,63];
+  seq.forEach((n,i)=>fm(t+i*.13,mtof(n),good&&i===seq.length-1?.5:.12,{ratio:2,index:2,vol:.24,dest:sfxG,decay:.2,type:'square'}));
+  tone(t+seq.length*.13,good?160:110,40,.25,'sine',.7)}
+function audioStopAll(){musicStop();sfxStop()}
+
+function start(n){
+  audioInit();
+  LVI=n;lv=LEVELS[n];buildGrass();
+  st={t:0,x:lv.dock.x,y:lv.dock.y-28,a:-Math.PI/2,bat:100,hearts:3,hits:0,recharges:0,toyHits:0,stuck:0,charging:false,wasCharging:true,shake:0,
+      hogs:[],hogPlan:[],toys:[],rainOn:false,rainAt:-1,rainLen:14,drops:[],over:false,lowWarned:false,thrown:false};
+  for(let i=0;i<lv.hogs;i++)st.hogPlan.push(rnd(.5,.85)*DAY);
+  for(let i=0;i<lv.toys;i++)placeToy();
+  if(Math.random()<lv.rain)st.rainAt=rnd(.25,.55)*DAY;
+  for(let i=0;i<80;i++)st.drops.push({x:rnd(0,W),y:rnd(0,H),v:rnd(380,520)});
+  $('menu').hidden=true;$('end').hidden=true;paused=false;$('pauseBtn').textContent='Pause';
+  toast(lv.name+'. Mow it before dark.',2.2);
+  audioStopAll();sfxStart();sStart();musicStart();
+  last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);
+}
+function placeToy(){for(let n=0;n<60;n++){const x=rnd(40,320),y=rnd(70,470);if(!inObs(x,y,18)&&Math.hypot(x-lv.dock.x,y-lv.dock.y)>70){st.toys.push({x,y,c:['#E8C431','#E2483D','#3D7BE2'][st.toys.length%3]});return}}}
+function toast(m,s){const t=$('toast');t.textContent=m;t.classList.add('on');toastT=s||1.8}
+
+function collide(){
+  st.x=Math.min(L.x+L.w-MR,Math.max(L.x+MR,st.x));st.y=Math.min(L.y+L.h-MR,Math.max(L.y+MR,st.y));
+  for(const o of lv.obs){
+    if(o.t==='c'){const dx=st.x-o.x,dy=st.y-o.y,d=Math.hypot(dx,dy),m=o.r+MR;if(d<m&&d>0){st.x=o.x+dx/d*m;st.y=o.y+dy/d*m}}
+    else{const cx=Math.max(o.x,Math.min(st.x,o.x+o.w)),cy=Math.max(o.y,Math.min(st.y,o.y+o.h)),dx=st.x-cx,dy=st.y-cy,d=Math.hypot(dx,dy);
+      if(d<MR){if(d>0){st.x=cx+dx/d*MR;st.y=cy+dy/d*MR}else{st.y=o.y-MR}}}
+  }
+}
+
+function update(dt){
+  st.t+=dt;const f=st.t/DAY;
+  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.remove('on')}
+  if(st.rainAt>0&&!st.rainOn&&st.t>st.rainAt&&st.t<st.rainAt+st.rainLen){st.rainOn=true;toast('Rain shower. Wet grass, less grip.',2)}
+  if(st.rainOn&&st.t>st.rainAt+st.rainLen){st.rainOn=false;toast('Rain has passed.',1.4)}
+  if(lv.toys&&!st.thrown&&f>.4){st.thrown=true;placeToy();toast('Someone has kicked another ball on the lawn.',2)}
+  while(st.hogPlan.length&&st.t>st.hogPlan[0]){st.hogPlan.shift();spawnHog()}
+  st.hogPlan.sort((a,b)=>a-b);
+  // controls
+  let turn=0,thr=0;
+  if(keys.ArrowLeft||keys.a)turn-=1;if(keys.ArrowRight||keys.d)turn+=1;if(keys.ArrowUp||keys.w)thr=1;if(keys.ArrowDown||keys.s)thr=-.6;
+  const grip=st.rainOn?.55:1,tr=4.2*grip;
+  if(ptr){const dx=ptr.x-st.x,dy=ptr.y-st.y,d=Math.hypot(dx,dy);if(d>10){let da=Math.atan2(dy,dx)-st.a;da=Math.atan2(Math.sin(da),Math.cos(da));turn=Math.max(-1,Math.min(1,da*3));thr=Math.abs(da)>1.6?.25:1}}
+  if(st.stuck>0){st.stuck-=dt;thr=0;turn=0}
+  if(st.bat<=0){thr=0;turn=0}
+  st.a+=turn*tr*dt;
+  const sp=92*(st.rainOn?.75:1)*thr;
+  st.x+=Math.cos(st.a)*sp*dt;st.y+=Math.sin(st.a)*sp*dt;
+  if(lv.slope&&thr!==0)st.y+=lv.slope*dt*(st.rainOn?1.8:1);
+  collide();
+  if(thr!==0){st.bat-=1.75*dt*Math.abs(thr);cutAt(st.x,st.y,thr>0?st.a:st.a+Math.PI)}else st.bat-=.15*dt;
+  const onDock=Math.hypot(st.x-lv.dock.x,st.y-lv.dock.y)<20;
+  st.charging=onDock&&thr===0;
+  if(st.charging){st.bat=Math.min(100,st.bat+16*dt);if(!st.wasCharging){st.recharges++;sDock();toast('Docked. Charging.',1.2)}}
+  if(st.charging&&st.bat>=100&&!st.full){st.full=true;sFull()}if(st.bat<95)st.full=false;
+  st.wasCharging=st.charging;
+  sfxFrame(thr,dt);
+  if(st.bat<20&&!st.lowWarned){st.lowWarned=true;toast('Battery low. Head back to the dock.',2)}
+  if(st.bat>40)st.lowWarned=false;
+  if(st.bat<=0&&!onDock){st.bat=0;if(!st.flat){st.flat=true;toast('Flat battery, stranded on the lawn.',2.5)}}
+  // toys
+  for(let i=st.toys.length-1;i>=0;i--){const t=st.toys[i];if(Math.hypot(t.x-st.x,t.y-st.y)<MR+7){st.toys.splice(i,1);st.toyHits++;sJam();st.stuck=1.6;st.shake=.3;toast('Football jammed under the deck. Clearing it.',1.8)}}
+  // hogs
+  for(let i=st.hogs.length-1;i>=0;i--){const h=st.hogs[i];
+    h.life-=dt;if(h.flee){h.x+=Math.cos(h.a)*70*dt;h.y+=Math.sin(h.a)*70*dt}else{h.a+=rnd(-1.2,1.2)*dt;h.x+=Math.cos(h.a)*13*dt;h.y+=Math.sin(h.a)*13*dt;
+      if(h.x<L.x+8||h.x>L.x+L.w-8||h.y<L.y+8||h.y>L.y+L.h-8||inObs(h.x,h.y,6)){h.a+=Math.PI;h.x+=Math.cos(h.a)*3;h.y+=Math.sin(h.a)*3}}
+    const dist=Math.hypot(h.x-st.x,h.y-st.y),wasNear=h.near;h.near=dist<60;
+    if(h.near&&!wasNear&&!h.flee&&!h.squeaked){h.squeaked=true;sSqueak()}if(dist>90)h.squeaked=false;
+    if(!h.flee&&Math.hypot(h.x-st.x,h.y-st.y)<MR+7){h.flee=true;h.a=Math.atan2(h.y-st.y,h.x-st.x);st.hits++;st.hearts--;sHit();st.shake=.5;try{navigator.vibrate&&navigator.vibrate(180)}catch(e){}
+      toast(st.hearts>0?'You hit a hedgehog. That fails any wildlife test.':'Three hedgehogs down. Test stopped.',2.4);if(st.hearts<=0)return finish(true)}
+    if(h.life<=0&&!h.flee){h.flee=true;h.a=Math.atan2(h.y-H/2,h.x-W/2)}
+    if(h.x<-20||h.x>W+20||h.y<-20||h.y>H+20)st.hogs.splice(i,1)}
+  if(st.shake>0)st.shake-=dt;
+  if(st.t>=DAY)finish(false);
+}
+function spawnHog(){const side=Math.random()*4|0;let x,y;
+  if(side===0){x=L.x+8;y=rnd(80,460)}else if(side===1){x=L.x+L.w-8;y=rnd(80,460)}else if(side===2){x=rnd(60,300);y=L.y+L.h-8}else{x=rnd(60,300);y=L.y+50}
+  if(inObs(x,y,8)){x=W/2;y=L.y+L.h-10}
+  st.hogs.push({x,y,a:Math.atan2(H/2-y,W/2-x)+rnd(-.6,.6),life:rnd(22,34),flee:false});toast('Dusk. Hedgehogs are out.',1.8)}
+
+function draw(){
+  const f=Math.min(1,st.t/DAY);ctx.save();
+  if(st.shake>0)ctx.translate(rnd(-3,3),rnd(-3,3));
+  ctx.fillStyle='#2E4A2A';ctx.fillRect(0,0,W,H);
+  ctx.drawImage(grassCv,0,0);
+  ctx.strokeStyle='rgba(200,67,14,.55)';ctx.setLineDash([4,5]);ctx.lineWidth=1.5;ctx.strokeRect(L.x+1,L.y+1,L.w-2,L.h-2);ctx.setLineDash([]);
+  for(const o of lv.obs)drawObs(o);
+  // dock
+  const d=lv.dock;ctx.fillStyle='#2A2F2C';ctx.beginPath();ctx.roundRect(d.x-18,d.y-14,36,22,4);ctx.fill();ctx.fillStyle=st.charging?'#7BE07B':'#4E5A53';ctx.fillRect(d.x-6,d.y-10,12,4);
+  for(const t of st.toys){shadow(t.x,t.y+3,8);ctx.fillStyle=t.c;ctx.beginPath();ctx.arc(t.x,t.y,7,0,7);ctx.fill();ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();ctx.arc(t.x-2,t.y-2,2.2,0,7);ctx.fill()}
+  for(const h of st.hogs)drawHog(h);
+  drawMower();
+  if(lv.tramp)drawTramp();
+  if(lv.swing){const s=lv.swing;ctx.strokeStyle='#5A4636';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(s.x1,s.y);ctx.lineTo(s.x2,s.y);ctx.stroke();ctx.fillStyle='#C8430E';ctx.fillRect((s.x1+s.x2)/2-9,s.y+6,18,6)}
+  // dusk
+  const dusk=Math.max(0,(f-.55)/.45);
+  if(dusk>0){ctx.fillStyle=`rgba(14,24,48,${dusk*.5})`;ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.globalCompositeOperation='lighter';const g=ctx.createRadialGradient(st.x+Math.cos(st.a)*40,st.y+Math.sin(st.a)*40,4,st.x+Math.cos(st.a)*40,st.y+Math.sin(st.a)*40,46);g.addColorStop(0,`rgba(255,240,190,${.28*dusk})`);g.addColorStop(1,'rgba(255,240,190,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.restore()}
+  if(st.rainOn){ctx.strokeStyle='rgba(210,225,240,.45)';ctx.lineWidth=1;ctx.beginPath();for(const r of st.drops){ctx.moveTo(r.x,r.y);ctx.lineTo(r.x-3,r.y+10)}ctx.stroke();ctx.fillStyle='rgba(90,110,130,.12)';ctx.fillRect(0,0,W,H)}
+  for(const h of st.hogs)if(h.near&&!h.flee){ctx.fillStyle='#FFB400';ctx.font='800 16px Archivo,Arial';ctx.textAlign='center';ctx.fillText('!',h.x,h.y-12)}
+  ctx.restore();
+}
+function shadow(x,y,r){ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(x,y,r,r*.6,0,0,7);ctx.fill()}
+function drawObs(o){
+  if(o.t==='c'){
+    if(o.k==='bed'){ctx.fillStyle='#5B3F2C';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();for(let i=0;i<9;i++){const a=i*.7,rr=o.r*.6*((i%3)/3+.4);ctx.fillStyle=['#D94A6A','#F2C14E','#E07AB0'][i%3];ctx.beginPath();ctx.arc(o.x+Math.cos(a)*rr,o.y+Math.sin(a)*rr,6,0,7);ctx.fill();ctx.fillStyle='#3F7A3A';ctx.beginPath();ctx.arc(o.x+Math.cos(a)*rr+5,o.y+Math.sin(a)*rr+4,4,0,7);ctx.fill()}}
+    else if(o.k==='tree'){shadow(o.x+8,o.y+10,o.r+10);ctx.fillStyle='#24502A';ctx.beginPath();ctx.arc(o.x,o.y,o.r+12,0,7);ctx.fill();ctx.fillStyle='#2F6B35';ctx.beginPath();ctx.arc(o.x-5,o.y-6,o.r+3,0,7);ctx.fill();ctx.fillStyle='#3D8443';ctx.beginPath();ctx.arc(o.x-9,o.y-10,o.r-8,0,7);ctx.fill()}
+    else if(o.k==='bath'){shadow(o.x+3,o.y+5,o.r+2);ctx.fillStyle='#B9BDB5';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.fillStyle='#8EC3D9';ctx.beginPath();ctx.arc(o.x,o.y,o.r-4,0,7);ctx.fill()}
+    else if(o.k==='pond'){ctx.fillStyle='#8A8F86';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill();ctx.fillStyle='#2F6E86';ctx.beginPath();ctx.arc(o.x,o.y,o.r-6,0,7);ctx.fill();ctx.fillStyle='#4FA38A';for(const p of[[-14,-10],[12,8],[-4,18]]){ctx.beginPath();ctx.arc(o.x+p[0],o.y+p[1],6,.4,6.6);ctx.lineTo(o.x+p[0],o.y+p[1]);ctx.fill()}}
+    else if(o.k==='leg'){ctx.fillStyle='#2A2F2C';ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,7);ctx.fill()}
+  }else{
+    const c={patio:'#BDB6A8',bed:'#5B3F2C',sand:'#E3CF95',veg:'#6B4A32'}[o.k];ctx.fillStyle=c;ctx.fillRect(o.x,o.y,o.w,o.h);
+    if(o.k==='patio'){ctx.strokeStyle='rgba(0,0,0,.15)';ctx.lineWidth=1;for(let x=o.x;x<o.x+o.w;x+=37){ctx.beginPath();ctx.moveTo(x,o.y);ctx.lineTo(x,o.y+o.h);ctx.stroke()}ctx.beginPath();ctx.moveTo(o.x,o.y+o.h/2);ctx.lineTo(o.x+o.w,o.y+o.h/2);ctx.stroke()}
+    if(o.k==='bed'){for(let x=o.x+10;x<o.x+o.w;x+=22){ctx.fillStyle=['#D94A6A','#F2C14E','#9C6ADE'][(x/22|0)%3];ctx.beginPath();ctx.arc(x,o.y+o.h/2+((x/22|0)%2?5:-5),5,0,7);ctx.fill()}}
+    if(o.k==='veg'){ctx.fillStyle='#5E9E45';for(let y=o.y+12;y<o.y+o.h;y+=18)for(let x=o.x+10;x<o.x+o.w;x+=16){ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill()}}
+    if(o.k==='sand'){ctx.fillStyle='#C8430E';ctx.fillRect(o.x+60,o.y+16,14,10);ctx.fillStyle='#3D7BE2';ctx.beginPath();ctx.arc(o.x+26,o.y+44,7,0,7);ctx.fill()}
+  }
+}
+function drawTramp(){const t=lv.tramp;ctx.save();ctx.globalAlpha=.55;ctx.fillStyle='#1E2622';ctx.beginPath();ctx.arc(t.x,t.y,t.r,0,7);ctx.fill();ctx.globalAlpha=.9;ctx.strokeStyle='#2F7DD1';ctx.lineWidth=7;ctx.stroke();ctx.restore()}
+function drawHog(h){ctx.save();ctx.translate(h.x,h.y);ctx.rotate(h.a);shadow(1,3,9);ctx.fillStyle='#5B4331';ctx.beginPath();ctx.ellipse(0,0,10,7,0,0,7);ctx.fill();
+  ctx.strokeStyle='#3A2A1E';ctx.lineWidth=1.2;for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*2.6-2,-6);ctx.lineTo(i*2.6-5,-9);ctx.moveTo(i*2.6-2,6);ctx.lineTo(i*2.6-5,9);ctx.stroke()}
+  ctx.fillStyle='#C9A27C';ctx.beginPath();ctx.ellipse(9,0,5,3.6,0,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(13.5,0,1.5,0,7);ctx.fill();ctx.restore()}
+function drawMower(){ctx.save();ctx.translate(st.x,st.y);ctx.rotate(st.a);shadow(2,4,14);
+  ctx.fillStyle='#22282A';ctx.fillRect(-9,-14,6,4);ctx.fillRect(-9,10,6,4);
+  ctx.fillStyle='#E9ECE8';ctx.beginPath();ctx.roundRect(-13,-11,26,22,7);ctx.fill();
+  ctx.fillStyle='#C8430E';ctx.beginPath();ctx.roundRect(-9,-8,17,16,5);ctx.fill();
+  ctx.fillStyle='#22282A';ctx.beginPath();ctx.arc(9,0,3,0,7);ctx.fill();
+  ctx.fillStyle=st.bat<20?'#FF5A36':(st.charging?'#7BE07B':'#BFF0BF');ctx.fillRect(-5,-2,6,4);ctx.restore()}
+
+function hud(){
+  const mins=600+Math.floor(Math.min(1,st.t/DAY)*600),hh=Math.floor(mins/60),mm=mins%60;
+  $('hTime').textContent=String(hh).padStart(2,'0')+':'+String(mm-mm%5).padStart(2,'0');
+  const b=Math.max(0,Math.round(st.bat));$('hBat').textContent=(st.charging?'⚡ ':'')+b+'%';$('hBatM').firstElementChild.style.width=b+'%';$('hBatM').classList.toggle('low',b<20);
+  $('hCut').textContent=Math.floor(cutN/total*100)+'%';
+  $('hHog').textContent=st.hits?st.hits+' hit':'All safe';
+}
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!paused&&!st.over){update(dt);for(const r of st.drops){r.y+=r.v*dt;if(r.y>H){r.y=-10;r.x=rnd(0,W)}}}
+  if(st&&!st.over){draw();hud()}
+  if(!st.over)raf=requestAnimationFrame(loop);
+}
+function finish(stopped){
+  if(st.over)return;st.over=true;draw();hud();audioStopAll();
+  const pct=Math.floor(cutN/total*100);
+  let v,bad=false;
+  if(stopped||st.hits>=2){v='Do not buy';bad=true}
+  else if(st.hits===1){v=pct>=70?'Wait for a fix':'Not worth the money';bad=true}
+  else if(pct>=90)v='Recommended';else if(pct>=75)v='Good buy';else if(pct>=55){v='Wait for a deal'}else{v='Not worth the money';bad=true}
+  const stars=bad?0:pct>=90?3:pct>=75?2:pct>=55?1:0;
+  if(!best[LVI]||pct>best[LVI].pct||(stars>best[LVI].stars)){best[LVI]={pct,stars:Math.max(stars,best[LVI]?.stars||0)};saveBest()}
+  $('eTitle').textContent=stopped?'Test stopped':lv.name+': tested';
+  $('eNote').textContent=stopped?'Hitting hedgehogs ends a review fast. Slow down when the warning sign appears.':
+    st.hits?'Decent mowing, but one hedgehog hit is one too many.':
+    pct>=90?'Clean stripes, no casualties. Would happily put my name to it.':
+    pct>=75?'A tidy job with a few ragged patches round the edges.':'Too much long grass left. Plan your route and charge earlier.';
+  const rows=[['Lawn cut',pct+'%'],['Hedgehogs hit',st.hits],['Trips to the dock',st.recharges],['Balls chewed',st.toyHits],['Rain',st.rainAt>0?'Yes':'Dry day']];
+  $('eSpec').innerHTML=rows.map(r=>`<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('');
+  sEnd(!bad);
+  $('eStamp').textContent=v;$('eVerdict').classList.toggle('bad',bad);
+  const unlocked=LVI<LEVELS.length-1&&!bad&&pct>=55;
+  $('eNext').hidden=!unlocked;
+  $('end').hidden=false;
+  setTimeout(()=>{(unlocked?$('eNext'):$('eRetry')).focus()},50);
+}
+function menu(){
+  cancelAnimationFrame(raf);audioStopAll();
+  $('levels').innerHTML=LEVELS.map((l,i)=>{const lock=i>0&&!(best[i-1]&&best[i-1].stars>0);const b=best[i];
+    return `<button class="lv" data-i="${i}" ${lock?'disabled':''}><span>${i+1}. ${l.name}<small>${lock?'Pass the previous garden to unlock':l.blurb}</small></span><em>${b?b.pct+'% best':''}</em></button>`}).join('');
+  $('end').hidden=true;$('menu').hidden=false;
+}
+$('levels').addEventListener('click',e=>{const b=e.target.closest('.lv');if(b&&!b.disabled)start(+b.dataset.i)});
+$('eRetry').onclick=()=>start(LVI);$('eNext').onclick=()=>start(LVI+1);$('eMenu').onclick=menu;
+$('pauseBtn').onclick=()=>{if(!st||st.over)return;paused=!paused;$('pauseBtn').textContent=paused?'Resume':'Pause';if(AC){if(paused)AC.suspend();else AC.resume()}if(paused)toast('Paused',99);else toast('Back to it',.8)};
+$('musBtn').onclick=()=>{prefs.music=!prefs.music;savePrefs();audioInit();applyPrefs()};
+$('sfxBtn').onclick=()=>{prefs.sfx=!prefs.sfx;savePrefs();audioInit();applyPrefs()};
+const stage=$('stage');
+function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H}}
+cv.addEventListener('pointerdown',e=>{if(!st||st.over)return;ptr=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+cv.addEventListener('pointermove',e=>{if(ptr)ptr=pos(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,()=>{ptr=null}));
+const KM={ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1,a:1,d:1,w:1,s:1};
+addEventListener('keydown',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;if(KM[k]&&st&&!st.over&&$('menu').hidden){keys[k]=true;e.preventDefault()}if(k==='m'){$('musBtn').click()}if(k==='p'||k===' '){if(st&&!st.over&&$('menu').hidden){$('pauseBtn').click();e.preventDefault()}}});
+addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;keys[k]=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&st&&!st.over&&!paused)$('pauseBtn').click()});
+$('musBtn').textContent='Music: '+(prefs.music?'on':'off');$('sfxBtn').textContent='Sound: '+(prefs.sfx?'on':'off');
+// draw a garden behind the menu
+lv=LEVELS[0];LVI=0;buildGrass();st={t:0,x:LEVELS[0].dock.x,y:LEVELS[0].dock.y-28,a:-Math.PI/2,bat:100,hogs:[],toys:[],drops:[],over:true,charging:true};
+for(let i=0;i<12;i++)cutAt(60+i*22,300,Math.PI/2*(i%2?1:-1));draw();
+menu();
+}
+</script>
+</body>
+</html>
