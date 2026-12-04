@@ -21,9 +21,10 @@
 <link rel="preload" href="../assets/fonts/archivo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/source-serif-4-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Same type and colours as the homepage. Headlines and interface text use Archivo, reading text uses Source Serif 4. */
+/* Same type and colours as the homepage. Headlines and reading text use Newsreader; labels, nav and buttons use Archivo. */
 @font-face { font-family: "Archivo"; src: url("../assets/fonts/archivo-var.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
-@font-face { font-family: "Source Serif 4"; src: url("../assets/fonts/source-serif-4-var.woff2") format("woff2"); font-weight: 200 900; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/newsreader-var.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Newsreader"; src: url("../assets/fonts/newsreader-italic-var.woff2") format("woff2"); font-weight: 200 800; font-style: italic; font-display: swap; }
 body{margin:0;background:#F2F5F2}
 a{color:#2F5E3B}a:hover{color:#1C3A25}
 html{scroll-behavior:smooth}
@@ -38,11 +39,11 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 </style>
 </head>
 <body>
-<div style="font-family: 'Source Serif 4', Georgia, serif; color: #15211C; background: #F2F5F2; font-size: 17px; line-height: 1.6">
+<div style="font-family: Newsreader, Georgia, serif; font-weight: 420; color: #15211C; background: #F2F5F2; font-size: 17px; line-height: 1.6">
 
 <header style="border-bottom: 1px solid #C7D4CC">
 <div style="max-width: 1120px; margin: 0 auto; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
-<a href="../" style="font-family: Archivo, Arial, sans-serif; font-stretch: 118%; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; color: #15211C; text-decoration: none">Harry Duncton</a>
+<a href="../" style="font-family: Newsreader, Georgia, serif; font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: #15211C; text-decoration: none">Harry Duncton</a>
 <nav aria-label="Main" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: 15px">
 <a href="#services" style="color: #15211C; text-decoration: none">Services</a>
 <a href="#independence" style="color: #15211C; text-decoration: none">Independence</a>
@@ -54,7 +55,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 
 <section id="top" style="max-width: 1120px; margin: 0 auto; padding: 96px 24px 72px">
 <p style="margin: 0 0 20px; font-family: Archivo, Arial, sans-serif; font-stretch: 92%; font-size: 15px; font-weight: 650; color: #2F5E3B">UK Launch Playbook, for robot mower brands</p>
-<h1 style="margin: 0; max-width: 860px; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 52px; line-height: 1.05">Know how British reviewers will judge your robot mower before they do.</h1>
+<h1 style="margin: 0; max-width: 860px; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 52px; line-height: 1.05">Know how British reviewers will judge your robot mower before they do.</h1>
 <p style="margin: 28px 0 0; max-width: 680px; font-size: 20px; color: #4B5C54">Independent UK launch advice from a technology journalist who tests robot mowers in real British gardens for BBC Gardeners' World Magazine, T3 and Trusted Reviews.</p>
 <div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
 <a href="mailto:harry@harryduncton.com?subject=UK%20Market%20Read" style="display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 3px; background: #2F5E3B; color: #F2F5F2; text-decoration: none; font-weight: 600; font-size: 17px">Book a UK Market Read</a>
@@ -76,7 +77,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 </section>
 
 <section style="max-width: 1120px; margin: 0 auto; padding: 96px 24px 40px">
-<h2 style="margin: 0; max-width: 760px; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">The UK is not a bigger version of your test garden.</h2>
+<h2 style="margin: 0; max-width: 760px; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">The UK is not a bigger version of your test garden.</h2>
 <div style="margin-top: 48px; display: flex; flex-wrap: wrap; gap: 24px">
 <div style="flex: 1 1 260px; padding: 32px; border: 1px solid #C7D4CC; border-radius: 4px">
 <h3 style="margin: 0 0 12px; font-size: 20px; font-weight: 600">Crowded</h3>
@@ -94,13 +95,13 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 </section>
 
 <section id="services" style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 40px">
-<h2 style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">Three ways to work together</h2>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">Three ways to work together</h2>
 <p style="margin: 12px 0 0; color: #4B5C54">Fixed fees, agreed in writing before work starts.</p>
 <div style="margin-top: 40px; display: flex; flex-wrap: wrap; gap: 24px; align-items: stretch">
 
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; padding: 32px; border: 1px solid #C7D4CC; border-radius: 4px">
 <h3 style="margin: 0; font-size: 22px; font-weight: 600">UK Market Read</h3>
-<p style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 28px; line-height: 1.1">From £1,500</p>
+<p style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 28px; line-height: 1.1">From £1,500</p>
 <p style="margin: 0; font-size: 15px; color: #4B5C54">Two weeks</p>
 <ul style="margin: 0; padding-left: 20px; color: #4B5C54; display: flex; flex-direction: column; gap: 8px">
 <li>A written briefing on how your product, price and messaging will land with UK reviewers and buyers</li>
@@ -112,7 +113,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; padding: 32px; border: 2px solid #2F5E3B; border-radius: 4px; background: #E3ECE6">
 <h3 style="margin: 0; font-size: 22px; font-weight: 600">UK Launch Playbook</h3>
-<p style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 28px; line-height: 1.1">From £4,500</p>
+<p style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 28px; line-height: 1.1">From £4,500</p>
 <p style="margin: 0; font-size: 15px; color: #4B5C54">Four to six weeks</p>
 <ul style="margin: 0; padding-left: 20px; color: #4B5C54; display: flex; flex-direction: column; gap: 8px">
 <li>A UK garden test plan built around your product's weak points</li>
@@ -126,7 +127,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 
 <div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 16px; padding: 32px; border: 1px solid #C7D4CC; border-radius: 4px">
 <h3 style="margin: 0; font-size: 22px; font-weight: 600">Launch Season Support</h3>
-<p style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 28px; line-height: 1.1">From £1,800 a month</p>
+<p style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 28px; line-height: 1.1">From £1,800 a month</p>
 <p style="margin: 0; font-size: 15px; color: #4B5C54">January to May, three months minimum</p>
 <ul style="margin: 0; padding-left: 20px; color: #4B5C54; display: flex; flex-direction: column; gap: 8px">
 <li>Pitch and press release editing</li>
@@ -140,7 +141,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 </section>
 
 <section style="max-width: 1120px; margin: 0 auto; padding: 72px 24px 96px">
-<h2 style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">What the playbook covers</h2>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">What the playbook covers</h2>
 <div style="margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px 32px">
 <div><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">The UK market now</h3><p style="margin: 0; font-size: 16px; color: #4B5C54">Who launched what in 2026, at what price, and where the gaps are.</p></div>
 <div><h3 style="margin: 0 0 6px; font-size: 18px; font-weight: 600">British garden conditions</h3><p style="margin: 0; font-size: 16px; color: #4B5C54">The side passages, fences, slopes and wet lawns your mower will meet.</p></div>
@@ -157,7 +158,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 <section id="independence" style="background: #C4DCD6">
 <div style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px">
 <div style="flex: 1 1 320px">
-<h2 style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">My independence rules</h2>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">My independence rules</h2>
 <p style="margin: 16px 0 0; color: #33423B">I'm a working journalist. These are not negotiable, and they are the reason my advice is worth paying for.</p>
 </div>
 <ol style="flex: 999 1 520px; min-width: 0; margin: 0; padding-left: 24px; display: flex; flex-direction: column; gap: 16px; font-size: 18px">
@@ -173,7 +174,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 <section style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center">
 <figure style="flex: 1 1 280px; max-width: 360px; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; overflow: hidden; background: #E3ECE6; position: relative; margin: 0"><video muted loop playsinline preload="metadata" poster="harry-poster.jpg" aria-label="Harry Duncton crouched beside a robot mower at its dock, setting it up on his phone" id="film" style="display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover"><source src="harry-loop.webm" type="video/webm"><source src="harry-loop.mp4" type="video/mp4"></video><button type="button" id="film-toggle" style="position: absolute; right: 10px; bottom: 10px; font-family: Archivo, Arial, sans-serif; font-weight: 650; font-size: 13px; color: #F2F5F2; background: rgba(21, 33, 28, 0.78); border: 0; border-radius: 3px; padding: 7px 11px; cursor: pointer">Play</button></figure>
 <div style="flex: 999 1 480px; min-width: 0">
-<h2 style="margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">About me</h2>
+<h2 style="margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">About me</h2>
 <p style="margin: 20px 0 0; color: #4B5C54">I'm Harry Duncton, a freelance technology journalist based in Exeter, Devon. I write about garden and home tech for BBC Gardeners' World Magazine, T3, Trusted Reviews and Grand Designs Magazine, and I've been on BBC Radio 4's Sliced Bread as a robot mower expert.</p>
 <p style="margin: 16px 0 0; color: #4B5C54">Over the last few years I've tested dozens of robot mowers on real lawns around Exeter, including a test garden in Topsham. I know what British reviewers look for, because I'm one of them.</p>
 </div>
@@ -181,7 +182,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 
 <section style="border-top: 1px solid #C7D4CC">
 <div style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-wrap: wrap; gap: 48px">
-<h2 style="flex: 1 1 280px; margin: 0; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 34px; line-height: 1.1">Questions brands ask</h2>
+<h2 style="flex: 1 1 280px; margin: 0; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 34px; line-height: 1.1">Questions brands ask</h2>
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 32px">
 <div><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 600">Can you guarantee coverage?</h3><p style="margin: 0; color: #4B5C54">No. Nobody honest can. I help you get ready for UK press: sharper pitches, better materials and a product that survives a British garden.</p></div>
 <div><h3 style="margin: 0 0 8px; font-size: 19px; font-weight: 600">Will you review our mower?</h3><p style="margin: 0; color: #4B5C54">Not while we work together, or for 12 months afterwards. That keeps my reviews worth something, to readers and to you.</p></div>
@@ -194,7 +195,7 @@ h3,nav,footer,.strip,a[style*="inline-flex"]{font-family:Archivo,"Arial Narrow",
 
 <section style="background: #15211C; color: #F2F5F2">
 <div style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 20px; align-items: flex-start">
-<h2 style="margin: 0; max-width: 760px; font-family: Archivo, 'Arial Narrow', Arial, sans-serif; font-stretch: 112%; letter-spacing: -0.012em; font-weight: 760; font-size: 40px; line-height: 1.08">Planning a UK launch for spring 2027?</h2>
+<h2 style="margin: 0; max-width: 760px; font-family: Newsreader, Georgia, serif; letter-spacing: -0.012em; font-weight: 620; font-size: 40px; line-height: 1.08">Planning a UK launch for spring 2027?</h2>
 <p style="margin: 0; max-width: 640px; font-size: 19px; color: #C4DCD6">Email me your product, your target launch date and the UK channels you're considering. I'll tell you honestly whether I can help.</p>
 <a href="mailto:harry@harryduncton.com?subject=UK%20launch" style="margin-top: 12px; display: inline-flex; align-items: center; min-height: 52px; padding: 0 26px; border-radius: 3px; background: #F2F5F2; color: #15211C; text-decoration: none; font-weight: 600; font-size: 17px">Email Harry</a>
 </div>
