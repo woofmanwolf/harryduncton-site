@@ -60,6 +60,14 @@
   --grass: #2F5E3B;
   --duck: #C4DCD6;
   --signal: #C8430E;
+  /* Always-dark surfaces (contact, footer) and the striped verdict bar: fixed in both colour schemes */
+  --night: #15211C;
+  --night-ink: #F2F5F2;
+  --night-2: #C4DCD6;
+  --night-rule: rgba(196, 220, 214, 0.2);
+  --night-scrim: rgba(21, 33, 28, 0.78);
+  --stripe-a: #2F5E3B;
+  --stripe-b: #366A44;
   --display: "Archivo", "Arial Narrow", Arial, sans-serif;
   --body: "Newsreader", Georgia, "Times New Roman", serif;
   --head: "Newsreader", Georgia, "Times New Roman", serif;
@@ -81,10 +89,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: clip; scrollbar-color: var(--ink-2) var(--paper); }
+::selection { background: var(--duck); color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body {
-  margin: 0; background: var(--paper); color: var(--ink);
+  margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; caret-color: var(--signal);
   font-family: var(--body); font-size: 1.125rem; font-weight: 420; line-height: 1.6; font-optical-sizing: auto;
 }
 img, video { max-width: 100%; }
@@ -109,6 +118,8 @@ p { margin: 0; max-width: 65ch; }
 .btn-primary { background: var(--ink); color: var(--paper); }
 .btn-primary:hover { background: var(--grass); border-color: var(--grass); }
 .btn-ghost:hover { background: var(--paper-2); }
+.btn:active, .chip:active, .copy:active, .nav .nav-cta:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.7; cursor: not-allowed; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 /* Header */
@@ -118,7 +129,7 @@ p { margin: 0; max-width: 65ch; }
 .nav { display: flex; align-items: center; gap: 6px 24px; font-family: var(--display); font-weight: 560; font-size: 0.9375rem; }
 .nav a { text-decoration: none; color: var(--ink-2); padding-block: 6px; }
 .nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
-.nav .nav-cta { color: var(--paper); background: var(--ink); padding: 8px 16px; border-radius: 3px; font-weight: 650; }
+.nav .nav-cta { display: inline-flex; align-items: center; min-height: 44px; color: var(--paper); background: var(--ink); padding: 8px 16px; border-radius: 3px; font-weight: 650; }
 .nav .nav-cta:hover { color: var(--paper); background: var(--grass); text-decoration: none; }
 @media (max-width: 600px) { .nav a:not(.nav-cta) { display: none; } }
 
@@ -144,11 +155,11 @@ p { margin: 0; max-width: 65ch; }
 .spec dd { margin: 0; text-align: right; min-width: 0; font-weight: 650; text-wrap: balance; }
 .verdict {
   display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 13px 18px;
-  background: repeating-linear-gradient(90deg, #2F5E3B 0 34px, #366A44 34px 68px); color: #F2F5F2;
+  background: repeating-linear-gradient(90deg, var(--stripe-a) 0 34px, var(--stripe-b) 34px 68px); color: var(--night-ink);
   font-family: var(--display); font-stretch: 94%; font-weight: 600; font-size: 0.9375rem;
 }
-.verdict b { font-stretch: 122%; font-weight: 800; font-size: 1.0625rem; letter-spacing: 0.06em; text-transform: uppercase; transform-origin: 100% 50%; animation: stamp 0.45s cubic-bezier(.2, 1.4, .4, 1) 0.7s both; }
-@keyframes stamp { from { opacity: 0; transform: scale(1.7) rotate(-5deg); } to { opacity: 1; transform: none; } }
+.verdict b { font-stretch: 112%; font-weight: 800; font-size: 1.125rem; transform-origin: 100% 50%; animation: stamp 0.4s cubic-bezier(.16, 1, .3, 1) 0.7s both; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-4deg); } to { opacity: 1; transform: none; } }
 @media (max-width: 860px) {
   .hero .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "photo" "copy" "spec"; row-gap: 28px; padding-top: 0; }
   .hero-photo { margin-left: calc(-1 * var(--pad-l)); margin-right: calc(-1 * var(--pad-r)); border: 0; border-radius: 0; }
@@ -169,7 +180,7 @@ section { scroll-margin-top: 76px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip {
   font-family: var(--display); font-weight: 560; font-size: 0.9375rem; line-height: 1.2; color: var(--ink);
-  background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 9px 15px; cursor: pointer;
+  background: transparent; border: 1px solid var(--rule); border-radius: 999px; min-height: 44px; padding: 9px 15px; cursor: pointer;
 }
 .chip:hover { border-color: var(--ink-2); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
@@ -186,16 +197,17 @@ section { scroll-margin-top: 76px; }
 .clip-lead a { border-top: 2px solid var(--ink); padding-block: 18px 30px; gap: 9px; }
 .clip-lead .clip-title { font-family: var(--head); font-weight: 620; font-size: clamp(1.4rem, 2.3vw, 1.65rem); line-height: 1.15; letter-spacing: -0.012em; text-wrap: balance; }
 .clips-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--rule); }
-.more { font-family: var(--display); font-weight: 650; font-size: 0.9875rem; background: none; border: 0; padding: 8px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.more { font-family: var(--display); font-weight: 650; font-size: 0.9875rem; background: none; border: 0; min-height: 44px; padding: 8px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .archives { font-size: 1rem; color: var(--ink-2); }
 
 /* Radio band */
 .radio { background: var(--duck); }
-.radio .wrap { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 28px 56px; align-items: center; padding-block: clamp(44px, 7vw, 80px); }
+.radio .wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 28px 64px; align-items: end; padding-block: clamp(44px, 7vw, 80px); }
 .radio-copy { display: grid; gap: 16px; }
 .radio .label { color: var(--ink); }
-.wave { width: 100%; height: auto; display: block; }
-.wave rect { fill: var(--ink); }
+.radio-head { display: grid; gap: 14px; min-width: 0; }
+.radio h2 { font-size: clamp(2rem, 4.4vw, 3.1rem); line-height: 1.06; overflow-wrap: break-word; }
+.radio-copy .btn { margin-top: 4px; }
 
 /* Two-column blocks */
 .split { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 36px 64px; }
@@ -215,7 +227,7 @@ section { scroll-margin-top: 76px; }
 .pull { font-family: var(--head); font-style: italic; font-weight: 500; font-size: clamp(1.4rem, 2.6vw, 1.85rem); line-height: 1.25; text-wrap: balance; }
 .clip-film { position: relative; margin: 0; max-width: 380px; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; background: var(--paper-2); }
 .clip-film video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-.film-toggle { position: absolute; right: 10px; bottom: 10px; font-family: var(--display); font-weight: 650; font-size: 0.8125rem; color: #F2F5F2; background: rgba(21, 33, 28, 0.78); border: 0; border-radius: 3px; padding: 7px 11px; cursor: pointer; }
+.film-toggle { position: absolute; right: 10px; bottom: 10px; font-family: var(--display); font-weight: 650; font-size: 0.8125rem; color: var(--night-ink); background: var(--night-scrim); border: 0; border-radius: 3px; padding: 7px 11px; cursor: pointer; }
 @media (max-width: 860px) { .about .clip-film { max-width: 300px; } }
 
 /* Buyer's Guide band: a small shop window for the guide, between the radio slot and the newsletter */
@@ -236,31 +248,30 @@ section { scroll-margin-top: 76px; }
 .news-row input { flex: 1 1 220px; min-width: 0; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 1rem; color: var(--ink); background: var(--paper); border: 1.5px solid var(--ink); border-radius: 3px; }
 .news-row input::placeholder { color: var(--ink-2); opacity: 0.75; }
 .news-row .btn { cursor: pointer; }
-.news-row .btn:disabled { opacity: 0.7; cursor: default; }
 .news-note { font-family: var(--display); font-stretch: 92%; font-size: 0.875rem; color: var(--ink-2); }
 .news-form.done .news-note { color: var(--ink); font-weight: 650; }
 @media (max-width: 860px) { .news .wrap { grid-template-columns: minmax(0, 1fr); } }
 
 /* Contact */
-.contact { background: #15211C; color: #F2F5F2; }
+.contact { background: var(--night); color: var(--night-ink); }
 .contact .wrap { display: grid; gap: 22px; padding-block: clamp(56px, 8vw, 100px); }
 .contact h2 { font-size: clamp(2rem, 4.6vw, 3.2rem); }
-.contact .sub { color: #C4DCD6; font-size: 1.125rem; }
+.contact .sub { color: var(--night-2); font-size: 1.125rem; }
 .email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
-.email { font-family: var(--display); font-stretch: 104%; font-weight: 700; font-size: clamp(1.2rem, 4.4vw, 2rem); letter-spacing: -0.01em; user-select: all; color: #F2F5F2; text-decoration-color: #C4DCD6; text-decoration-thickness: 2px; text-underline-offset: 7px; overflow-wrap: anywhere; }
-.copy { font-family: var(--display); font-weight: 600; font-size: 0.875rem; background: transparent; color: #F2F5F2; border: 1px solid #C4DCD6; border-radius: 3px; padding: 9px 14px; cursor: pointer; }
-.copy:hover { background: #F2F5F2; color: #15211C; }
+.email { font-family: var(--display); font-stretch: 104%; font-weight: 700; font-size: clamp(1.2rem, 4.4vw, 2rem); letter-spacing: -0.01em; user-select: all; color: var(--night-ink); text-decoration-color: var(--night-2); text-decoration-thickness: 2px; text-underline-offset: 7px; overflow-wrap: anywhere; }
+.copy { font-family: var(--display); font-weight: 600; font-size: 0.875rem; background: transparent; color: var(--night-ink); border: 1px solid var(--night-2); border-radius: 3px; min-height: 44px; padding: 9px 14px; cursor: pointer; }
+.copy:hover { background: var(--night-ink); color: var(--night); }
 .intents { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
-.intents .btn { border-color: #C4DCD6; color: #F2F5F2; }
-.intents .btn:hover { background: #F2F5F2; border-color: #F2F5F2; color: #15211C; }
+.intents .btn { border-color: var(--night-2); color: var(--night-ink); }
+.intents .btn:hover { background: var(--night-ink); border-color: var(--night-ink); color: var(--night); }
 .socials { display: flex; flex-wrap: wrap; gap: 8px 28px; list-style: none; margin: 6px 0 0; padding: 0; font-family: var(--display); font-size: 0.9375rem; }
-.socials a { color: #F2F5F2; }
-.socials span { color: #C4DCD6; }
-.site-foot { background: #15211C; color: #C4DCD6; border-top: 1px solid rgba(196, 220, 214, 0.2); }
+.socials a { color: var(--night-ink); }
+.socials span { color: var(--night-2); }
+.site-foot { background: var(--night); color: var(--night-2); border-top: 1px solid var(--night-rule); }
 .site-foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 28px; padding-block: 22px; font-family: var(--display); font-size: 0.875rem; }
 .site-foot nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
-.site-foot a { color: #C4DCD6; }
-.site-foot a:hover { color: #F2F5F2; }
+.site-foot a { color: var(--night-2); }
+.site-foot a:hover { color: var(--night-ink); }
 
 @media (max-width: 860px) {
   .radio .wrap, .split { grid-template-columns: minmax(0, 1fr); }
@@ -276,7 +287,7 @@ section { scroll-margin-top: 76px; }
     <nav class="nav" aria-label="Main">
       <a href="#work">Work</a>
       <a href="#brands">For brands</a>
-      <a href="guide/">Buyer's Guide</a>
+      <a href="guide/">Buyer’s Guide</a>
       <a href="#about">About</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
@@ -296,8 +307,8 @@ section { scroll-margin-top: 76px; }
 
       <div class="hero-copy">
         <p class="label">Home and garden technology journalist, Exeter</p>
-        <h1>If it plugs in or runs on a battery, I'll find out if it's worth the money.</h1>
-        <p class="lede">I'm Harry Duncton. I test home and garden technology, from cordless tools to smart home kit, for BBC Gardeners' World Magazine, T3, Trusted Reviews and Grand Designs Magazine. <strong>Robot lawnmowers</strong> are my specialism: I've tested dozens, and BBC Radio 4's Sliced Bread had me on as its expert.</p>
+        <h1>If it plugs in or runs on a battery, I’ll find out if it’s worth the money.</h1>
+        <p class="lede">I’m Harry Duncton. I test home and garden technology, from cordless tools to smart home kit, for BBC Gardeners’ World Magazine, T3, Trusted Reviews and Grand Designs Magazine. <strong>Robot lawnmowers</strong> are my specialism.</p>
         <div class="actions">
           <a class="btn btn-primary" href="#contact">Commission me</a>
           <a class="btn btn-ghost" href="#brands">Work with me as a brand</a>
@@ -311,7 +322,7 @@ section { scroll-margin-top: 76px; }
           <div class="row"><dt>Robot mowers tested</dt><dd>Dozens</dd></div>
           <div class="row"><dt>Lawnmowers in the shed</dt><dd>13</dd></div>
           <div class="row"><dt>For</dt><dd>Clean copy, to brief, on time</dd></div>
-          <div class="row"><dt>Against</dt><dd>Says so when it isn't worth the money</dd></div>
+          <div class="row"><dt>Against</dt><dd>Says so when it isn’t worth the money</dd></div>
         </dl>
         <div class="verdict"><span>Verdict</span><b>Recommended</b></div>
       </aside>
@@ -322,7 +333,7 @@ section { scroll-margin-top: 76px; }
     <div class="wrap">
       <span class="label" id="outlets-label">Seen and heard in</span>
       <ul aria-labelledby="outlets-label">
-        <li>BBC Gardeners' World Magazine</li>
+        <li>BBC Gardeners’ World Magazine</li>
         <li>T3</li>
         <li>Trusted Reviews</li>
         <li>Grand Designs Magazine</li>
@@ -371,19 +382,20 @@ section { scroll-margin-top: 76px; }
 <!--CLIPS:END-->
       <div class="clips-foot">
         <button class="more" type="button" id="more" hidden>Show all work</button>
-        <p class="archives">More in my author archives at <a href="https://www.t3.com/author/harry-duncton" target="_blank" rel="noopener">T3</a> and <a href="https://www.gardenersworld.com/author/harryduncton" target="_blank" rel="noopener">BBC Gardeners' World</a>.</p>
+        <p class="archives">More in my author archives at <a href="https://www.t3.com/author/harry-duncton" target="_blank" rel="noopener">T3</a> and <a href="https://www.gardenersworld.com/author/harryduncton" target="_blank" rel="noopener">BBC Gardeners’ World</a>.</p>
       </div>
     </div>
   </section>
 
   <section class="radio" aria-labelledby="radio-h">
     <div class="wrap">
-      <svg class="wave" viewBox="0 0 400 90" aria-hidden="true" focusable="false"><rect x="1.0" y="39.9" width="3.8" height="10.3" rx="1.5"/><rect x="7.2" y="38.2" width="3.8" height="13.5" rx="1.5"/><rect x="13.5" y="43.0" width="3.8" height="4.0" rx="1.5"/><rect x="19.8" y="41.3" width="3.8" height="7.4" rx="1.5"/><rect x="26.0" y="37.6" width="3.8" height="14.8" rx="1.5"/><rect x="32.2" y="35.8" width="3.8" height="18.4" rx="1.5"/><rect x="38.5" y="43.0" width="3.8" height="4.0" rx="1.5"/><rect x="44.8" y="26.4" width="3.8" height="37.1" rx="1.5"/><rect x="51.0" y="31.7" width="3.8" height="26.6" rx="1.5"/><rect x="57.2" y="35.2" width="3.8" height="19.7" rx="1.5"/><rect x="63.5" y="37.8" width="3.8" height="14.4" rx="1.5"/><rect x="69.8" y="24.1" width="3.8" height="41.7" rx="1.5"/><rect x="76.0" y="26.6" width="3.8" height="36.8" rx="1.5"/><rect x="82.2" y="42.8" width="3.8" height="4.5" rx="1.5"/><rect x="88.5" y="29.8" width="3.8" height="30.4" rx="1.5"/><rect x="94.8" y="37.6" width="3.8" height="14.9" rx="1.5"/><rect x="101.0" y="23.0" width="3.8" height="44.0" rx="1.5"/><rect x="107.2" y="39.7" width="3.8" height="10.7" rx="1.5"/><rect x="113.5" y="25.5" width="3.8" height="39.1" rx="1.5"/><rect x="119.8" y="27.6" width="3.8" height="34.9" rx="1.5"/><rect x="126.0" y="38.5" width="3.8" height="12.9" rx="1.5"/><rect x="132.2" y="43.0" width="3.8" height="4.0" rx="1.5"/><rect x="138.5" y="9.0" width="3.8" height="71.9" rx="1.5"/><rect x="144.8" y="7.2" width="3.8" height="75.6" rx="1.5"/><rect x="151.0" y="40.2" width="3.8" height="9.6" rx="1.5"/><rect x="157.2" y="27.2" width="3.8" height="35.7" rx="1.5"/><rect x="163.5" y="6.2" width="3.8" height="77.7" rx="1.5"/><rect x="169.8" y="37.2" width="3.8" height="15.5" rx="1.5"/><rect x="176.0" y="27.6" width="3.8" height="34.7" rx="1.5"/><rect x="182.2" y="22.1" width="3.8" height="45.9" rx="1.5"/><rect x="188.5" y="16.9" width="3.8" height="56.2" rx="1.5"/><rect x="194.8" y="33.2" width="3.8" height="23.6" rx="1.5"/><rect x="201.0" y="37.8" width="3.8" height="14.3" rx="1.5"/><rect x="207.2" y="3.6" width="3.8" height="82.7" rx="1.5"/><rect x="213.5" y="26.4" width="3.8" height="37.3" rx="1.5"/><rect x="219.8" y="35.3" width="3.8" height="19.4" rx="1.5"/><rect x="226.0" y="22.4" width="3.8" height="45.3" rx="1.5"/><rect x="232.2" y="31.4" width="3.8" height="27.1" rx="1.5"/><rect x="238.5" y="38.8" width="3.8" height="12.5" rx="1.5"/><rect x="244.8" y="14.0" width="3.8" height="62.1" rx="1.5"/><rect x="251.0" y="31.1" width="3.8" height="27.9" rx="1.5"/><rect x="257.2" y="31.4" width="3.8" height="27.3" rx="1.5"/><rect x="263.5" y="42.0" width="3.8" height="6.1" rx="1.5"/><rect x="269.8" y="10.2" width="3.8" height="69.5" rx="1.5"/><rect x="276.0" y="36.2" width="3.8" height="17.5" rx="1.5"/><rect x="282.2" y="13.3" width="3.8" height="63.3" rx="1.5"/><rect x="288.5" y="28.6" width="3.8" height="32.8" rx="1.5"/><rect x="294.8" y="37.0" width="3.8" height="16.0" rx="1.5"/><rect x="301.0" y="25.2" width="3.8" height="39.5" rx="1.5"/><rect x="307.2" y="32.3" width="3.8" height="25.4" rx="1.5"/><rect x="313.5" y="21.9" width="3.8" height="46.3" rx="1.5"/><rect x="319.8" y="25.9" width="3.8" height="38.2" rx="1.5"/><rect x="326.0" y="41.2" width="3.8" height="7.6" rx="1.5"/><rect x="332.2" y="39.0" width="3.8" height="12.0" rx="1.5"/><rect x="338.5" y="33.6" width="3.8" height="22.8" rx="1.5"/><rect x="344.8" y="42.8" width="3.8" height="4.3" rx="1.5"/><rect x="351.0" y="43.0" width="3.8" height="4.0" rx="1.5"/><rect x="357.2" y="36.3" width="3.8" height="17.4" rx="1.5"/><rect x="363.5" y="31.6" width="3.8" height="26.8" rx="1.5"/><rect x="369.8" y="33.3" width="3.8" height="23.5" rx="1.5"/><rect x="376.0" y="29.1" width="3.8" height="31.8" rx="1.5"/><rect x="382.2" y="40.1" width="3.8" height="9.8" rx="1.5"/><rect x="388.5" y="39.0" width="3.8" height="11.9" rx="1.5"/><rect x="394.8" y="39.0" width="3.8" height="11.9" rx="1.5"/></svg>
-      <div class="radio-copy">
+      <div class="radio-head">
         <p class="label">On air: BBC Radio 4, Sliced Bread</p>
         <h2 id="radio-h">Do robot mowers save time, and what happens to the hedgehogs?</h2>
-        <p>Sliced Bread put that question to me as their robot mower expert, alongside hedgehog researcher Dr Sophie Lund-Rasmussen. I cover what the adverts don't: edges, borders, slopes and wildlife.</p>
-        <p>Need a voice on robot mowers or home and garden tech? I'm available for <a href="#contact">comment and interviews</a>.</p>
+      </div>
+      <div class="radio-copy">
+        <p>The programme put that question to me as their robot mower expert, alongside hedgehog researcher Dr Sophie Lund-Rasmussen. I cover what the adverts don’t: edges, borders, slopes and wildlife.</p>
+        <p>Need a voice on robot mowers or home and garden tech? I’m available for <a href="#contact">comment and interviews</a>.</p>
         <p><a class="btn btn-primary" href="https://pocketcasts.com/podcast/sliced-bread/ce09e9d0-0c60-0137-f265-1d245fc5f9cf/sliced-bread-series-17-robotic-lawnmowers/a0fd9aaa-bf3c-4db6-863f-ce5df483035b" target="_blank" rel="noopener">Listen to the episode</a></p>
       </div>
     </div>
@@ -393,11 +405,10 @@ section { scroll-margin-top: 76px; }
     <div class="wrap">
       <a href="guide/" tabindex="-1" aria-hidden="true"><img src="guide/og-guide.jpg" width="1200" height="630" loading="lazy" alt=""></a>
       <div>
-        <p class="label">New: pre-order now</p>
-        <h2 id="guide-h">The Robot Mower Buyer's Guide 2027</h2>
-        <p>Everything I'd tell a friend before they spend a grand on a robot mower, in one plain-English PDF for UK gardens. Plus what's new from CES 2027. There's a free 60-second quiz too, if you just want to know which type suits your lawn.</p>
+        <h2 id="guide-h">The Robot Mower Buyer’s Guide 2027</h2>
+        <p>Everything I’d tell a friend before they buy a robot mower, in one plain-English PDF for UK gardens. Plus what’s new from CES 2027. There’s a free 60-second quiz too, if you just want to know which type suits your lawn.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="guide/">See the guide</a>
+          <a class="btn btn-primary" href="guide/">Pre-order the guide</a>
           <a class="btn btn-ghost" href="guide/#quiz">Take the quiz</a>
         </div>
       </div>
@@ -407,9 +418,8 @@ section { scroll-margin-top: 76px; }
   <section class="news" id="newsletter" aria-labelledby="news-h">
     <div class="wrap">
       <div class="news-copy">
-        <p class="label">Newsletter</p>
         <h2 id="news-h">Beard In The Wild</h2>
-        <p>Garden tool reviews, how-tos and home technology advice, in your inbox every other week.</p>
+        <p>My newsletter of garden tool reviews, how-tos and home technology advice, in your inbox every other week.</p>
       </div>
       <form class="news-form" id="news-form" action="https://app.kit.com/forms/9193655/subscriptions" method="post" target="_blank">
         <label class="label" for="news-email">Email address</label>
@@ -425,9 +435,8 @@ section { scroll-margin-top: 76px; }
   <section class="section" id="brands">
     <div class="wrap split">
       <div class="split-side stick">
-        <p class="label">For brands</p>
         <h2>I test home and garden tech for a living. I know what yours needs to say.</h2>
-        <p>Whether it's a robot mower, a cordless tool, a power station or anything else for the home and garden, I can help you say it clearly to UK buyers, and tell you honestly how it will land with the press.</p>
+        <p>Whether it’s a robot mower, a cordless tool, a power station or anything else for the home and garden, I can help you say it clearly to UK buyers, and tell you honestly how it will land with the press.</p>
         <div class="actions">
           <a class="btn btn-primary" href="mailto:harry@harryduncton.com?subject=Brand%20project">Talk about a project</a>
           <a class="btn btn-ghost" href="launch/">UK Launch Playbook</a>
@@ -441,7 +450,7 @@ section { scroll-margin-top: 76px; }
           </li>
           <li>
             <h3>Press and pitch consultancy</h3>
-            <p>Honest feedback on your product and your pitch before either reaches an editor, and help finding the story in them. I don't promise coverage.</p>
+            <p>Honest feedback on your product and your pitch before either reaches an editor, and help finding the story in them. I don’t promise coverage.</p>
             <p>Bringing a robot mower to the UK? <a href="launch/">See the UK Launch Playbook</a>.</p>
           </li>
           <li>
@@ -456,9 +465,9 @@ section { scroll-margin-top: 76px; }
         <div class="policy" id="how-i-work">
           <h3>How I work with brands</h3>
           <p>I review products for magazines and websites, and I also write for brands. Those two jobs stay apart, which is what makes my name worth having on your launch.</p>
-          <p>If a brand pays me for copy, consultancy or anything else, I don't review, rate or recommend its products in any publication while we work together, or for 12 months afterwards. The editors I write for know which brands I work with.</p>
-          <p>Review samples arrive on loan and nobody sees a review before it's published. Brands sometimes cover my travel to launches and trade shows. When they do, I say so in what I write, and it buys no coverage.</p>
-          <p>Paid content on Beard Reviews Tech is always labelled as paid. If it isn't labelled, nobody paid for it.</p>
+          <p>If a brand pays me for copy, consultancy or anything else, I don’t review, rate or recommend its products in any publication while we work together, or for 12 months afterwards. The editors I write for know which brands I work with.</p>
+          <p>Review samples arrive on loan and nobody sees a review before it’s published. Brands sometimes cover my travel to launches and trade shows. When they do, I say so in what I write, and it buys no coverage.</p>
+          <p>Paid content on Beard Reviews Tech is always labelled as paid. If it isn’t labelled, nobody paid for it.</p>
         </div>
       </div>
     </div>
@@ -476,14 +485,13 @@ section { scroll-margin-top: 76px; }
         </figure>
       </div>
       <div class="split-main prose">
-        <p class="label">About</p>
         <h2>The spec sheet tells you what it does on a good day.</h2>
-        <p class="pull">I tell you what it's like on a real one, when wind, rain and drought get in the way.</p>
-        <p>My job is to find the next useful piece of home and garden tech, test it properly and write about it in a way people want to read. Robot lawnmowers are my specialism. Over the past few years I've tested dozens of them on a sloping estuary garden full of roots and salt air, plus a couple of friends' lawns that would defeat most mowers. None of these lawns is as forgiving as a manufacturer's demo lawn.</p>
-        <p>The best home and garden tech gives you your time back, so I'll tell you if it takes a degree in computer science to get it working. I don't have one either.</p>
-        <p>I came to journalism the long way round: testing computer games, teaching English as a foreign language, managing content, and felling larch in Scotland. That mix is why I can take a 40-page technical manual and turn it into 500 words a reader might enjoy, and why my work isn't only about robots. This year the Royal Forestry Society commissioned me to profile the winners of its Excellence in Forestry Awards.</p>
-        <p>Editors come back because I know the products and the industry well enough to explain what matters to a reader, and I file clean copy to brief and on time. I'm also the person people text before they spend a grand on a robot mower.</p>
-        <p>Old games-testing habits die hard, so there's also <a href="lawn-order/">Lawn Order</a>, a robot mower game you can play on your phone. Mind the hedgehogs.</p>
+        <p class="pull">I tell you what it’s like on a real one, when wind, rain and drought get in the way.</p>
+        <p>My job is to find the next useful piece of home and garden tech, test it properly and write about it in a way people want to read. Robot lawnmowers are my specialism. Over the past few years I’ve tested dozens of them on a sloping estuary garden full of roots and salt air, plus a couple of friends’ lawns that would defeat most mowers. None of these lawns is as forgiving as a manufacturer’s demo lawn.</p>
+        <p>The best home and garden tech gives you your time back, so I’ll tell you if it takes a degree in computer science to get it working. I don’t have one either.</p>
+        <p>I came to journalism the long way round: testing computer games, teaching English as a foreign language, managing content, and felling larch in Scotland. That mix is why I can take a 40-page technical manual and turn it into 500 words a reader might enjoy, and why my work isn’t only about robots. This year the Royal Forestry Society commissioned me to profile the winners of its Excellence in Forestry Awards.</p>
+        <p>Editors come back because I know the products and the industry well enough to explain what matters to a reader, and I file clean copy to brief and on time. I’m also the person people text before they spend a grand on a robot mower.</p>
+        <p>Old games-testing habits die hard, so there’s also <a href="lawn-order/">Lawn Order</a>, a robot mower game you can play on your phone. Mind the hedgehogs.</p>
       </div>
     </div>
   </section>
@@ -517,7 +525,7 @@ section { scroll-margin-top: 76px; }
       <a href="#brands">For brands</a>
       <a href="#how-i-work">How I work with brands</a>
       <a href="#newsletter">Newsletter</a>
-      <a href="guide/">Robot Mower Buyer's Guide 2027</a>
+      <a href="guide/">Robot Mower Buyer’s Guide 2027</a>
       <a href="launch/">UK Launch Playbook</a>
       <a href="lawn-order/">Lawn Order: the game</a>
     </nav>
