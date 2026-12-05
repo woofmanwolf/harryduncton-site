@@ -218,6 +218,13 @@ section { scroll-margin-top: 76px; }
 .film-toggle { position: absolute; right: 10px; bottom: 10px; font-family: var(--display); font-weight: 650; font-size: 0.8125rem; color: #F2F5F2; background: rgba(21, 33, 28, 0.78); border: 0; border-radius: 3px; padding: 7px 11px; cursor: pointer; }
 @media (max-width: 860px) { .about .clip-film { max-width: 300px; } }
 
+/* Buyer's Guide band: a small shop window for the guide, between the radio slot and the newsletter */
+.guide-band { border-top: 1px solid var(--rule); }
+.guide-band .wrap { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 24px 56px; align-items: center; padding-block: clamp(40px, 6vw, 68px); }
+.guide-band img { width: 100%; height: auto; border-radius: 3px; aspect-ratio: 1200 / 630; object-fit: cover; }
+.guide-band h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); margin-bottom: 12px; }
+.guide-band p { margin-bottom: 18px; }
+@media (max-width: 760px) { .guide-band .wrap { grid-template-columns: minmax(0, 1fr); } }
 /* Newsletter band. The form posts straight to Kit; the script at the foot of the page keeps people on this page when it can. */
 .news { background: var(--paper-2); border-top: 1px solid var(--rule); }
 .news .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px 64px; align-items: center; padding-block: clamp(40px, 6vw, 68px); }
@@ -269,6 +276,7 @@ section { scroll-margin-top: 76px; }
     <nav class="nav" aria-label="Main">
       <a href="#work">Work</a>
       <a href="#brands">For brands</a>
+      <a href="guide/">Buyer's Guide</a>
       <a href="#about">About</a>
       <a class="nav-cta" href="#contact">Contact</a>
     </nav>
@@ -377,6 +385,21 @@ section { scroll-margin-top: 76px; }
         <p>Sliced Bread put that question to me as their robot mower expert, alongside hedgehog researcher Dr Sophie Lund-Rasmussen. I cover what the adverts don't: edges, borders, slopes and wildlife.</p>
         <p>Need a voice on robot mowers or home and garden tech? I'm available for <a href="#contact">comment and interviews</a>.</p>
         <p><a class="btn btn-primary" href="https://pocketcasts.com/podcast/sliced-bread/ce09e9d0-0c60-0137-f265-1d245fc5f9cf/sliced-bread-series-17-robotic-lawnmowers/a0fd9aaa-bf3c-4db6-863f-ce5df483035b" target="_blank" rel="noopener">Listen to the episode</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-band" id="guide" aria-labelledby="guide-h">
+    <div class="wrap">
+      <a href="guide/" tabindex="-1" aria-hidden="true"><img src="guide/og-guide.jpg" width="1200" height="630" loading="lazy" alt=""></a>
+      <div>
+        <p class="label">New: pre-order now</p>
+        <h2 id="guide-h">The Robot Mower Buyer's Guide 2027</h2>
+        <p>Everything I'd tell a friend before they spend a grand on a robot mower, in one plain-English PDF for UK gardens. Plus what's new from CES 2027. There's a free 60-second quiz too, if you just want to know which type suits your lawn.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="guide/">See the guide</a>
+          <a class="btn btn-ghost" href="guide/#quiz">Take the quiz</a>
+        </div>
       </div>
     </div>
   </section>
@@ -494,6 +517,7 @@ section { scroll-margin-top: 76px; }
       <a href="#brands">For brands</a>
       <a href="#how-i-work">How I work with brands</a>
       <a href="#newsletter">Newsletter</a>
+      <a href="guide/">Robot Mower Buyer's Guide 2027</a>
       <a href="launch/">UK Launch Playbook</a>
       <a href="lawn-order/">Lawn Order: the game</a>
     </nav>
