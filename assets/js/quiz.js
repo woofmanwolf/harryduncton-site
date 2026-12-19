@@ -50,7 +50,7 @@ window.mowerQuiz = function (opts) {
     if (i >= Q.length) {
       var key = pick(), r = R[key];
       var cta = key === 'advice' ? 'See the guide plus garden call' : 'Pre-order the guide for ' + opts.price;
-      body.innerHTML = '<div class="qres"><span class="tag">Your result</span><h3>' + esc(r.t) + '</h3><p>' + esc(r.why) + '</p><p style="margin-bottom:6px"><b>Watch out for:</b></p><ul>' + r.watch.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + "</ul><p>The guide goes much further: what to pay for within this type, my picks at every budget, and what's new from CES 2027.</p><div class=\"actions\"><a class=\"btn btn-primary\" href=\"" + esc(opts.buyHref) + "\">" + esc(cta) + '</a> <button class="qlink" id="qagain" type="button">Start again</button></div></div>';
+      body.innerHTML = '<div class="qres"><span class="tag">Your result</span><h3>' + esc(r.t) + '</h3><p>' + esc(r.why) + '</p><p style="margin-bottom:6px"><b>Watch out for:</b></p><ul>' + r.watch.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + "</ul><p>The guide goes much further: what to pay for within this type, my picks at every budget, and the 2027 models coming to the UK.</p><div class=\"actions\"><a class=\"btn btn-primary\" href=\"" + esc(opts.buyHref) + "\">" + esc(cta) + '</a> <button class="qlink" id="qagain" type="button">Start again</button></div></div>';
       if (opts.onBuy) body.querySelector('.qres .btn-primary').addEventListener('click', opts.onBuy);
       document.getElementById('qagain').addEventListener('click', function () { i = 0; ans = {}; show(); });
       return;
